@@ -1,4 +1,4 @@
-# Koe (RingDo)
+# Koe
 
 An **offline-first Android app** built with Jetpack Compose that turns reminders into realistic incoming calls and provides discreet, multi-trigger fake calls for personal safety.
 
