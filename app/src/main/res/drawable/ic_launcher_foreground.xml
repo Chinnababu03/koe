@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft glassmorphic ring around the emblem -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:strokeColor="#33FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M54,26 A28,28 0 1,1 53.99,26 Z" />
+
+    <!-- Radiating coral-to-amber pulse arcs (top-right cue waves) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M55,34 A20,20 0 0,1 74,53">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="55"
+                android:startY="34"
+                android:endX="74"
+                android:endY="53"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF6B6B" />
+                <item android:offset="1" android:color="#FFA94D" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M55,41 A13,13 0 0,1 67,53">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="55"
+                android:startY="41"
+                android:endX="67"
+                android:endY="53"
+                android:type="linear">
+                <item android:offset="0" android:color="#34D399" />
+                <item android:offset="1" android:color="#60A5FA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp Material-style phone handset centered in 72x72 safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43.2,40.4
+            C42.5,39.2 41.0,38.7 39.7,39.2
+            L36.2,40.6
+            C34.8,41.1 33.9,42.5 34.0,44.0
+            C34.8,59.4 47.6,72.2 63.0,73.0
+            C64.5,73.1 65.9,72.2 66.4,70.8
+            L67.8,67.3
+            C68.3,66.0 67.8,64.5 66.6,63.8
+            L61.2,60.6
+            C60.0,59.9 58.5,60.1 57.6,61.1
+            L55.5,63.3
+            C50.7,60.9 46.1,56.3 43.7,51.5
+            L45.9,49.4
+            C46.9,48.5 47.1,47.0 46.4,45.8
+            Z" />
+
+    <!-- Glowing cue indicator dot -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M68,36m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+
+</vector>

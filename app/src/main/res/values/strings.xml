@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Koe</string>
+    <string name="widget_description">Arm a fake call instantly from your home screen</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">My Reminders</string>
+    <string name="home_empty_title">No reminders yet</string>
+    <string name="home_empty_body">Tap + to create your first call reminder</string>
+    <string name="home_fab_description">Add reminder</string>
+
+    <!-- Create Reminder -->
+    <string name="create_title">New Reminder</string>
+    <string name="create_caller_name_label">Caller Name</string>
+    <string name="create_task_label">Task / Reminder Title</string>
+    <string name="create_tts_label">Voice Message (read aloud when answered)</string>
+    <string name="create_repeat_label">Repeat</string>
+    <string name="create_save_button">Schedule Reminder</string>
+
+    <!-- Fake Call Screen -->
+    <string name="fakecall_title">Fake Call</string>
+    <string name="fakecall_subtitle">Get yourself out of any situation</string>
+    <string name="fakecall_recent_callers">Recent Callers</string>
+    <string name="fakecall_trigger_mode">Trigger Mode</string>
+    <string name="fakecall_arm_button">ARM NOW</string>
+    <string name="fakecall_armed_button">ARMED ✓</string>
+    <string name="fakecall_countdown_label">Countdown</string>
+    <string name="fakecall_sound_label">Sound</string>
+    <string name="fakecall_sound_hint">Make 2 sounds (like snapping fingers) within 2 seconds to trigger the call.</string>
+    <string name="fakecall_select_hint">Select a caller above to arm</string>
+
+    <!-- Incoming Call -->
+    <string name="incoming_call_subtitle">Incoming Reminder Call</string>
+    <string name="incoming_fake_subtitle">Fake Call</string>
+    <string name="incoming_answer">Answer</string>
+    <string name="incoming_decline">Decline</string>
+    <string name="incoming_snooze_title">Snooze Reminder</string>
+    <string name="incoming_dismiss">Dismiss</string>
+    <string name="incoming_snooze_minutes">Snooze for %d minutes</string>
+
+    <!-- Analytics -->
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_completion_rate">Completion Rate</string>
+    <string name="analytics_current_streak">Current Streak</string>
+    <string name="analytics_longest_streak">Longest Streak</string>
+    <string name="analytics_total_completed">Total Completed</string>
+    <string name="analytics_last_7_days">Last 7 Days</string>
+    <string name="analytics_no_data">No data available</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_dark_theme">Dark Theme</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notification_channels">Notification Channels</string>
+    <string name="settings_notification_channels_summary">Manage ringtones and alerts</string>
+    <string name="settings_battery_optimization">Battery Optimization</string>
+    <string name="settings_battery_optimization_summary">Exempt Koe for reliable alarms</string>
+    <string name="settings_safety_share">Safety Share</string>
+    <string name="settings_safety_share_summary">Alert a contact when a fake call is armed</string>
+    <string name="settings_about">About</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_version">Version</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_calls">Incoming Calls</string>
+    <string name="notification_channel_calls_description">Koe reminder call notifications</string>
+    <string name="notification_channel_sound_trigger">Sound Trigger</string>
+    <string name="notification_channel_sound_trigger_description">Microphone listening for fake call trigger</string>
+
+    <!-- Wear -->
+    <string name="wear_arm_fake_call">📞 Arm\nFake Call</string>
+</resources>

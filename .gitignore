@@ -1,0 +1,43 @@
+# RingDo / Koe — Android project .gitignore
+
+# Gradle
+.gradle/
+.kotlin/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio & IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+.cxx/
+captures/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration & secrets (never commit)
+local.properties
+keystore.properties
+signing.properties
+google-services.json
+*.env
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+
+# Generated files
+app/src/main/java/**/*Generated*
+
+# Build outputs & logs
+*.apk
+*.aab
+*.ap_
+*.dex
+*.log
