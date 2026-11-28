@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Koe (RingDo)** is an offline-first, open-source Android application.
+**Koe** is an offline-first, open-source Android application.
 
 ## Data Collection
 
