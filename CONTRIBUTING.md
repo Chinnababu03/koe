@@ -1,4 +1,4 @@
-# Contributing to Koe (RingDo)
+# Contributing to Koe
 
 Thank you for your interest in contributing to Koe!
 
