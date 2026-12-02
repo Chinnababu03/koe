@@ -38,10 +38,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.ringdo.app.presentation.analytics.AnalyticsScreen
 import com.ringdo.app.presentation.create.CreateReminderScreen
 import com.ringdo.app.presentation.fakecall.FakeCallScreen
@@ -55,7 +57,10 @@ sealed class NavRoute(val route: String, val label: String) {
     object Home : NavRoute("home", "Home")
     object FakeCall : NavRoute("fake_call", "Fake Call")
     object Analytics : NavRoute("analytics", "Analytics")
-    object CreateReminder : NavRoute("create_reminder", "New Reminder")
+    object CreateReminder : NavRoute("create_reminder?reminderId={reminderId}", "New Reminder") {
+        fun createRoute(reminderId: Int? = null): String =
+            if (reminderId != null) "create_reminder?reminderId=$reminderId" else "create_reminder"
+    }
     object Settings : NavRoute("settings", "Settings")
 }
 
@@ -189,7 +194,12 @@ fun RingDoApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(NavRoute.Home.route) {
-                HomeScreen(onCreateReminder = { navController.navigate(NavRoute.CreateReminder.route) })
+                HomeScreen(
+                    onCreateReminder = { navController.navigate(NavRoute.CreateReminder.createRoute()) },
+                    onEditReminder = { reminder ->
+                        navController.navigate(NavRoute.CreateReminder.createRoute(reminder.id))
+                    }
+                )
             }
             composable(NavRoute.FakeCall.route) {
                 FakeCallScreen()
@@ -197,7 +207,15 @@ fun RingDoApp() {
             composable(NavRoute.Analytics.route) {
                 AnalyticsScreen()
             }
-            composable(NavRoute.CreateReminder.route) {
+            composable(
+                route = NavRoute.CreateReminder.route,
+                arguments = listOf(
+                    navArgument("reminderId") {
+                        type = NavType.IntType
+                        defaultValue = -1
+                    }
+                )
+            ) {
                 CreateReminderScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(NavRoute.Settings.route) {

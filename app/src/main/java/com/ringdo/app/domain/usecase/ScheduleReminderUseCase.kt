@@ -26,13 +26,19 @@ class ScheduleReminderUseCase @Inject constructor(
             return ScheduleResult.Error("Trigger time must be in the future")
         }
 
-        // Save to DB
-        val id = reminderRepository.insertReminder(reminder)
-        val savedReminder = reminder.copy(id = id.toInt())
+        // Save or update in DB
+        val savedReminder = if (reminder.id != 0) {
+            reminderScheduler.cancel(reminder.id)
+            reminderRepository.updateReminder(reminder)
+            reminder
+        } else {
+            val id = reminderRepository.insertReminder(reminder)
+            reminder.copy(id = id.toInt())
+        }
 
         // Schedule alarm
         reminderScheduler.schedule(savedReminder)
 
-        return ScheduleResult.Success(id)
+        return ScheduleResult.Success(savedReminder.id.toLong())
     }
 }

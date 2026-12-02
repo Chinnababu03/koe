@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,6 +64,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     onCreateReminder: () -> Unit,
+    onEditReminder: (Reminder) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -192,6 +194,7 @@ fun HomeScreen(
                     items(uiState.reminders, key = { it.id }) { reminder ->
                         ReminderCard(
                             reminder = reminder,
+                            onEdit = { onEditReminder(reminder) },
                             onToggle = { viewModel.toggleActive(reminder) },
                             onDelete = { viewModel.deleteReminder(reminder) }
                         )
@@ -260,6 +263,7 @@ private fun BentoStatTile(
 @Composable
 fun ReminderCard(
     reminder: Reminder,
+    onEdit: () -> Unit,
     onToggle: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -267,6 +271,7 @@ fun ReminderCard(
     val isDark = LocalIsRingDoDark.current
 
     Card(
+        onClick = onEdit,
         modifier = Modifier.fillMaxWidth(),
         shape = RingDoCardStyle.Shape,
         border = RingDoCardStyle.border(selected = false),
@@ -381,13 +386,23 @@ fun ReminderCard(
                         checkedTrackColor = if (isDark) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                     )
                 )
-                IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Delete",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(18.dp)
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }

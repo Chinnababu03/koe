@@ -6,6 +6,7 @@ import com.ringdo.app.domain.usecase.CancelReminderUseCase
 import com.ringdo.app.domain.usecase.GetRemindersUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ringdo.app.alarm.ReminderScheduler
 import com.ringdo.app.data.repository.ReminderRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,8 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     private val getRemindersUseCase: GetRemindersUseCase,
     private val cancelReminderUseCase: CancelReminderUseCase,
-    private val reminderRepository: ReminderRepository
+    private val reminderRepository: ReminderRepository,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
 
     private val _filter = MutableStateFlow(ReminderFilter.ALL)
@@ -62,7 +64,22 @@ class HomeViewModel @Inject constructor(
             if (reminder.isActive) {
                 cancelReminderUseCase(reminder.id)
             } else {
-                reminderRepository.setReminderActive(reminder.id, true)
+                val now = System.currentTimeMillis()
+                if (reminder.triggerAtMillis > now) {
+                    reminderRepository.setReminderActive(reminder.id, true)
+                    reminderScheduler.schedule(reminder.copy(isActive = true))
+                } else if (reminder.recurrenceType != RecurrenceType.ONCE) {
+                    val nextTrigger = reminderScheduler.computeNextFutureTrigger(reminder, now)
+                    if (nextTrigger != null) {
+                        val updated = reminder.copy(isActive = true, triggerAtMillis = nextTrigger)
+                        reminderRepository.updateReminder(updated)
+                        reminderScheduler.schedule(updated)
+                    } else {
+                        reminderRepository.setReminderActive(reminder.id, true)
+                    }
+                } else {
+                    reminderRepository.setReminderActive(reminder.id, true)
+                }
             }
         }
     }

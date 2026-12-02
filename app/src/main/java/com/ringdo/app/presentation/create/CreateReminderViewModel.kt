@@ -1,12 +1,14 @@
 package com.ringdo.app.presentation.create
 
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ringdo.app.data.local.entity.RecurrenceType
 import com.ringdo.app.data.local.entity.Reminder
 import com.ringdo.app.data.local.entity.VoiceType
+import com.ringdo.app.data.repository.ReminderRepository
 import com.ringdo.app.domain.usecase.ScheduleReminderUseCase
 import com.ringdo.app.domain.usecase.ScheduleResult
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +18,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class CreateReminderState(
+    val editingReminderId: Int? = null,
+    val createdAt: Long = System.currentTimeMillis(),
     val title: String = "",
     val callerName: String = "",
     val callerPhotoUri: String? = null,
@@ -29,15 +33,45 @@ data class CreateReminderState(
     val isSaving: Boolean = false,
     val saveError: String? = null,
     val saveSuccess: Boolean = false
-)
+) {
+    val isEditMode: Boolean get() = editingReminderId != null
+}
 
 @HiltViewModel
 class CreateReminderViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val reminderRepository: ReminderRepository,
     private val scheduleReminderUseCase: ScheduleReminderUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CreateReminderState())
     val state: StateFlow<CreateReminderState> = _state.asStateFlow()
+
+    init {
+        val reminderId = savedStateHandle.get<Int>("reminderId") ?: -1
+        if (reminderId != -1) {
+            viewModelScope.launch {
+                reminderRepository.getReminderById(reminderId)?.let { reminder ->
+                    _state.update {
+                        it.copy(
+                            editingReminderId = reminder.id,
+                            createdAt = reminder.createdAt,
+                            title = reminder.title,
+                            callerName = reminder.callerName,
+                            callerPhotoUri = reminder.callerPhotoUri,
+                            ttsMessage = reminder.ttsMessage,
+                            triggerAtMillis = reminder.triggerAtMillis,
+                            recurrenceType = reminder.recurrenceType,
+                            recurrenceDays = reminder.recurrenceDays,
+                            snoozeDurationMinutes = reminder.snoozeDurationMinutes,
+                            voiceType = reminder.voiceType,
+                            ringtoneUri = reminder.ringtoneUri
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     fun setTitle(title: String) = _state.update { it.copy(title = title) }
     fun setCallerName(name: String) = _state.update { it.copy(callerName = name) }
@@ -54,6 +88,7 @@ class CreateReminderViewModel @Inject constructor(
             _state.update { it.copy(isSaving = true, saveError = null) }
             val s = _state.value
             val reminder = Reminder(
+                id = s.editingReminderId ?: 0,
                 title = s.title,
                 callerName = s.callerName,
                 callerPhotoUri = s.callerPhotoUri,
@@ -63,7 +98,9 @@ class CreateReminderViewModel @Inject constructor(
                 recurrenceDays = s.recurrenceDays,
                 snoozeDurationMinutes = s.snoozeDurationMinutes,
                 voiceType = s.voiceType,
-                ringtoneUri = s.ringtoneUri
+                ringtoneUri = s.ringtoneUri,
+                isActive = true,
+                createdAt = s.createdAt
             )
             when (val result = scheduleReminderUseCase(reminder)) {
                 is ScheduleResult.Success -> _state.update { it.copy(isSaving = false, saveSuccess = true) }

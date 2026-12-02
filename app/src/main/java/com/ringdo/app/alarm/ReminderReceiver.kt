@@ -3,9 +3,23 @@ package com.ringdo.app.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.ringdo.app.data.local.AppDatabase
+import com.ringdo.app.data.local.entity.RecurrenceType
 import com.ringdo.app.service.CallForegroundService
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReminderReceiver : BroadcastReceiver() {
+
+    @Inject
+    lateinit var database: AppDatabase
+
+    @Inject
+    lateinit var reminderScheduler: ReminderScheduler
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -13,9 +27,39 @@ class ReminderReceiver : BroadcastReceiver() {
                 val reminderId = intent.getIntExtra("reminder_id", -1)
                 if (reminderId == -1) return
                 startCallService(context, intent, isFake = false)
+                rescheduleIfRepeating(reminderId)
             }
             "com.ringdo.app.ACTION_FAKE_CALL_ALARM" -> {
                 startCallService(context, intent, isFake = true)
+            }
+        }
+    }
+
+    private fun rescheduleIfRepeating(reminderId: Int) {
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val dao = database.reminderDao()
+                val reminder = dao.getById(reminderId) ?: return@launch
+                if (!reminder.isActive) return@launch
+
+                if (reminder.recurrenceType == RecurrenceType.ONCE) {
+                    dao.setActive(reminderId, false)
+                } else {
+                    val nextTrigger = reminderScheduler.computeNextFutureTrigger(
+                        reminder = reminder,
+                        afterMillis = System.currentTimeMillis()
+                    )
+                    if (nextTrigger != null) {
+                        val updated = reminder.copy(triggerAtMillis = nextTrigger)
+                        dao.update(updated)
+                        reminderScheduler.schedule(updated)
+                    } else {
+                        dao.setActive(reminderId, false)
+                    }
+                }
+            } finally {
+                pendingResult.finish()
             }
         }
     }

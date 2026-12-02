@@ -81,7 +81,7 @@ fun CreateReminderScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New Reminder") },
+                title = { Text(if (state.isEditMode) "Edit Reminder" else "New Reminder") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -208,7 +208,10 @@ fun CreateReminderScreen(
                 if (state.isSaving) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Schedule Reminder", fontSize = 16.sp)
+                    Text(
+                        if (state.isEditMode) "Save Changes" else "Schedule Reminder",
+                        fontSize = 16.sp
+                    )
                 }
             }
         }

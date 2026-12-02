@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.ringdo.app.data.local.AppDatabase
+import com.ringdo.app.data.local.entity.RecurrenceType
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,13 +37,23 @@ class BootReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val reminderList = database.reminderDao().getActive().first()
+                val dao = database.reminderDao()
+                val reminderList = dao.getActive().first()
                 val now = System.currentTimeMillis()
-                reminderList
-                    .filter { it.triggerAtMillis > now }
-                    .forEach { reminder ->
+                reminderList.forEach { reminder ->
+                    if (reminder.triggerAtMillis > now) {
                         reminderScheduler.schedule(reminder)
+                    } else if (reminder.recurrenceType != RecurrenceType.ONCE) {
+                        val nextTrigger = reminderScheduler.computeNextFutureTrigger(reminder, now)
+                        if (nextTrigger != null) {
+                            val updated = reminder.copy(triggerAtMillis = nextTrigger)
+                            dao.update(updated)
+                            reminderScheduler.schedule(updated)
+                        } else {
+                            dao.setActive(reminder.id, false)
+                        }
                     }
+                }
             } finally {
                 pendingResult.finish()
             }

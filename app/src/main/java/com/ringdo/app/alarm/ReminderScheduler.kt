@@ -66,13 +66,36 @@ class ReminderScheduler @Inject constructor(
     fun scheduleNext(reminder: Reminder) {
         if (!reminder.isActive) return
 
-        val nextTrigger = computeNextTrigger(reminder) ?: return
-
-        // Check end date
-        if (reminder.endDateMillis != null && nextTrigger > reminder.endDateMillis) return
-
+        val nextTrigger = computeNextFutureTrigger(reminder) ?: return
         val updatedReminder = reminder.copy(triggerAtMillis = nextTrigger)
         schedule(updatedReminder)
+    }
+
+    /**
+     * Computes the next occurrence strictly after [afterMillis], advancing across
+     * missed intervals if the device was off or an occurrence was skipped.
+     */
+    fun computeNextFutureTrigger(
+        reminder: Reminder,
+        afterMillis: Long = System.currentTimeMillis()
+    ): Long? {
+        if (reminder.recurrenceType == RecurrenceType.ONCE) return null
+
+        var candidate = reminder
+        var nextTrigger: Long? = null
+        // Guard against infinite loops on malformed recurrence data
+        repeat(1000) {
+            val computed = computeNextTrigger(candidate) ?: return null
+            if (reminder.endDateMillis != null && computed > reminder.endDateMillis) {
+                return null
+            }
+            if (computed > afterMillis) {
+                nextTrigger = computed
+                return nextTrigger
+            }
+            candidate = candidate.copy(triggerAtMillis = computed)
+        }
+        return nextTrigger
     }
 
     private fun computeNextTrigger(reminder: Reminder): Long? {
