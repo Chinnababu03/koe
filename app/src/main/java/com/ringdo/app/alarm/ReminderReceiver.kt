@@ -75,6 +75,7 @@ class ReminderReceiver : BroadcastReceiver() {
             putExtra("ringtone_uri", intent.getStringExtra("ringtone_uri"))
             putExtra("tts_message", intent.getStringExtra("tts_message"))
             putExtra("script_text", intent.getStringExtra("script_text"))
+            putExtra("voice_uri", intent.getStringExtra("voice_uri"))
             putExtra("snooze_duration", intent.getIntExtra("snooze_duration", 10))
             putExtra("is_fake", isFake)
         }

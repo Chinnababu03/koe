@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ringdo.app.data.local.entity.RecurrenceType
+import com.ringdo.app.presentation.components.VoiceAudioSection
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -182,6 +183,12 @@ fun CreateReminderScreen(
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 maxLines = 4
+            )
+
+            // Custom Pre-Audio (Record or Pick Audio File)
+            VoiceAudioSection(
+                voiceUri = state.voiceUri,
+                onVoiceUriChanged = viewModel::setVoiceUri
             )
 
             // Recurrence

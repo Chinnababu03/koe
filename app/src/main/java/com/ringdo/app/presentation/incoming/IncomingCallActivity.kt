@@ -53,6 +53,7 @@ class IncomingCallActivity : ComponentActivity() {
             val fallbackCallerName = activeIntent.getStringExtra("caller_name") ?: "Unknown"
             val fallbackPhotoUri = activeIntent.getStringExtra("caller_photo_uri")
             val fallbackTtsMessage = activeIntent.getStringExtra("tts_message") ?: ""
+            val fallbackVoiceUri = activeIntent.getStringExtra("voice_uri")
 
             var reminder by remember(reminderId) { mutableStateOf<Reminder?>(null) }
 
@@ -69,6 +70,7 @@ class IncomingCallActivity : ComponentActivity() {
                 r.ttsMessage.ifBlank { r.title }
             } ?: fallbackTtsMessage
             val displayPhoto = reminder?.callerPhotoUri ?: fallbackPhotoUri
+            val displayVoiceUri = reminder?.voiceUri ?: fallbackVoiceUri
 
             RingDoTheme {
                 IncomingCallScreen(
@@ -76,6 +78,7 @@ class IncomingCallActivity : ComponentActivity() {
                     callerPhotoUri = displayPhoto,
                     ttsMessage = displayMessage,
                     isFake = false,
+                    voiceUri = displayVoiceUri,
                     onAnswer = {
                         logOutcome(reminderId, Outcome.ANSWERED)
                         finish()

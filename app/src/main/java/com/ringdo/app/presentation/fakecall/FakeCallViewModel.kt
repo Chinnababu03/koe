@@ -134,7 +134,8 @@ class FakeCallViewModel @Inject constructor(
         callerName: String,
         phoneNumber: String = "",
         callerPhotoUri: String? = null,
-        scriptText: String = ""
+        scriptText: String = "",
+        voiceUri: String? = null
     ) {
         if (callerName.isBlank()) return
         viewModelScope.launch {
@@ -143,10 +144,20 @@ class FakeCallViewModel @Inject constructor(
                 phoneNumber = phoneNumber.trim(),
                 callerPhotoUri = callerPhotoUri,
                 scriptText = scriptText.trim(),
+                voiceUri = voiceUri,
                 lastUsedAt = System.currentTimeMillis()
             )
             val id = fakeCallRepository.insertPreset(preset)
             _uiState.update { it.copy(selectedPreset = preset.copy(id = id.toInt()), isArmed = false) }
+        }
+    }
+
+    fun updateSelectedPresetVoice(voiceUri: String?) {
+        val current = _uiState.value.selectedPreset ?: return
+        viewModelScope.launch {
+            val updated = current.copy(voiceUri = voiceUri)
+            fakeCallRepository.updatePreset(updated)
+            _uiState.update { it.copy(selectedPreset = updated) }
         }
     }
 

@@ -34,6 +34,7 @@ class ArmFakeCallUseCase @Inject constructor(
             putExtra("caller_photo_uri", preset.callerPhotoUri)
             putExtra("ringtone_uri", preset.ringtoneUri)
             putExtra("script_text", preset.scriptText)
+            putExtra("voice_uri", preset.voiceUri)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -53,6 +54,7 @@ class ArmFakeCallUseCase @Inject constructor(
                     putExtra("caller_photo_uri", preset.callerPhotoUri)
                     putExtra("ringtone_uri", preset.ringtoneUri)
                     putExtra("script_text", preset.scriptText)
+                    putExtra("voice_uri", preset.voiceUri)
                     putExtra("is_fake", true)
                 }
                 context.startForegroundService(serviceIntent)

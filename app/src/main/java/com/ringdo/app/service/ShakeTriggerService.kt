@@ -30,6 +30,7 @@ class ShakeTriggerService : Service(), SensorEventListener {
         const val EXTRA_PHONE_NUMBER = "phone_number"
         const val EXTRA_PHOTO_URI = "caller_photo_uri"
         const val EXTRA_SCRIPT_TEXT = "script_text"
+        const val EXTRA_VOICE_URI = "voice_uri"
 
         private const val CHANNEL_ID = "ringdo_shake_channel"
         private const val NOTIFICATION_ID = 2001
@@ -52,6 +53,7 @@ class ShakeTriggerService : Service(), SensorEventListener {
     private var phoneNumber = ""
     private var callerPhotoUri: String? = null
     private var scriptText = ""
+    private var voiceUri: String? = null
     private var presetId = -1
 
     override fun onCreate() {
@@ -68,6 +70,7 @@ class ShakeTriggerService : Service(), SensorEventListener {
                 phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: ""
                 callerPhotoUri = intent.getStringExtra(EXTRA_PHOTO_URI)
                 scriptText = intent.getStringExtra(EXTRA_SCRIPT_TEXT) ?: ""
+                voiceUri = intent.getStringExtra(EXTRA_VOICE_URI)
                 presetId = intent.getIntExtra(EXTRA_PRESET_ID, -1)
                 shakeCount = 0
 
@@ -119,6 +122,7 @@ class ShakeTriggerService : Service(), SensorEventListener {
             putExtra("phone_number", phoneNumber)
             putExtra("caller_photo_uri", callerPhotoUri)
             putExtra("script_text", scriptText)
+            putExtra("voice_uri", voiceUri)
             putExtra("is_fake", true)
         }
         startForegroundService(serviceIntent)

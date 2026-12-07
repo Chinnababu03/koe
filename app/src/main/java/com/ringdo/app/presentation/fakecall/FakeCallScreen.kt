@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ringdo.app.data.local.entity.FakeCallPreset
+import com.ringdo.app.presentation.components.VoiceAudioSection
 import com.ringdo.app.presentation.theme.LocalIsRingDoDark
 import com.ringdo.app.presentation.theme.ManropeFontFamily
 import com.ringdo.app.presentation.theme.RingDoCardStyle
@@ -120,6 +123,7 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
                     putExtra("phone_number", preset.phoneNumber)
                     putExtra("caller_photo_uri", preset.callerPhotoUri)
                     putExtra("script_text", preset.scriptText)
+                    putExtra("voice_uri", preset.voiceUri)
                 }
             )
             viewModel.arm()
@@ -199,6 +203,13 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
                         Text("Contacts", style = MaterialTheme.typography.labelSmall)
                     }
                 }
+            }
+            uiState.selectedPreset?.let { selected ->
+                Spacer(modifier = Modifier.height(12.dp))
+                VoiceAudioSection(
+                    voiceUri = selected.voiceUri,
+                    onVoiceUriChanged = { uri -> viewModel.updateSelectedPresetVoice(uri) }
+                )
             }
         }
 
@@ -417,6 +428,7 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
                                             putExtra(ShakeTriggerService.EXTRA_PHONE_NUMBER, preset.phoneNumber)
                                             putExtra(ShakeTriggerService.EXTRA_PHOTO_URI, preset.callerPhotoUri)
                                             putExtra(ShakeTriggerService.EXTRA_SCRIPT_TEXT, preset.scriptText)
+                                            putExtra(ShakeTriggerService.EXTRA_VOICE_URI, preset.voiceUri)
                                             putExtra(ShakeTriggerService.EXTRA_PRESET_ID, preset.id)
                                         }
                                     )
@@ -430,6 +442,7 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
                                             putExtra(VolumeButtonTriggerService.EXTRA_PHONE_NUMBER, preset.phoneNumber)
                                             putExtra(VolumeButtonTriggerService.EXTRA_PHOTO_URI, preset.callerPhotoUri)
                                             putExtra(VolumeButtonTriggerService.EXTRA_SCRIPT_TEXT, preset.scriptText)
+                                            putExtra(VolumeButtonTriggerService.EXTRA_VOICE_URI, preset.voiceUri)
                                         }
                                     )
                                     viewModel.arm()
@@ -446,6 +459,7 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
                                                 putExtra("phone_number", preset.phoneNumber)
                                                 putExtra("caller_photo_uri", preset.callerPhotoUri)
                                                 putExtra("script_text", preset.scriptText)
+                                                putExtra("voice_uri", preset.voiceUri)
                                             }
                                         )
                                         viewModel.arm()
@@ -525,8 +539,8 @@ fun FakeCallScreen(viewModel: FakeCallViewModel = hiltViewModel()) {
             initialPhotoUri = draftPhotoUri,
             onPickContact = { launchContactPicker() },
             onDismiss = { showNewPresetDialog = false },
-            onSave = { name, phone, photoUri, script ->
-                viewModel.saveNewPreset(name, phone, photoUri, script)
+            onSave = { name, phone, photoUri, script, voiceUri ->
+                viewModel.saveNewPreset(name, phone, photoUri, script, voiceUri)
                 showNewPresetDialog = false
             }
         )
@@ -602,17 +616,21 @@ private fun NewPresetDialog(
     initialPhotoUri: String? = null,
     onPickContact: () -> Unit,
     onDismiss: () -> Unit,
-    onSave: (String, String, String?, String) -> Unit
+    onSave: (String, String, String?, String, String?) -> Unit
 ) {
     var callerName by remember(initialName) { mutableStateOf(initialName) }
     var phoneNumber by remember(initialPhone) { mutableStateOf(initialPhone) }
     var scriptText by remember { mutableStateOf("") }
+    var voiceUri by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("New Caller") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 OutlinedButton(
                     onClick = onPickContact,
                     modifier = Modifier.fillMaxWidth()
@@ -643,11 +661,15 @@ private fun NewPresetDialog(
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
                 )
+                VoiceAudioSection(
+                    voiceUri = voiceUri,
+                    onVoiceUriChanged = { voiceUri = it }
+                )
             }
         },
         confirmButton = {
             Button(
-                onClick = { onSave(callerName, phoneNumber, initialPhotoUri, scriptText) },
+                onClick = { onSave(callerName, phoneNumber, initialPhotoUri, scriptText, voiceUri) },
                 enabled = callerName.isNotBlank()
             ) {
                 Text("Save")

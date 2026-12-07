@@ -42,6 +42,7 @@ class CallForegroundService : Service() {
     private var callerPhotoUri: String? = null
     private var ttsMessage = ""
     private var scriptText = ""
+    private var voiceUri: String? = null
     private var reminderId = -1
     private var snoozeDuration = 10
     private var activeRingtone: android.media.Ringtone? = null
@@ -75,6 +76,7 @@ class CallForegroundService : Service() {
         callerPhotoUri = intent?.getStringExtra("caller_photo_uri")
         ttsMessage = intent?.getStringExtra("tts_message") ?: ""
         scriptText = intent?.getStringExtra("script_text") ?: ""
+        voiceUri = intent?.getStringExtra("voice_uri")
         reminderId = intent?.getIntExtra("reminder_id", -1) ?: -1
         snoozeDuration = intent?.getIntExtra("snooze_duration", 10) ?: 10
 
@@ -112,6 +114,7 @@ class CallForegroundService : Service() {
             putExtra("ringtone_uri", ringtoneUri)
             putExtra("tts_message", intent?.getStringExtra("tts_message"))
             putExtra("script_text", intent?.getStringExtra("script_text"))
+            putExtra("voice_uri", voiceUri)
             putExtra("is_fake", isFake)
         }
         startActivity(activityIntent)
@@ -135,6 +138,7 @@ class CallForegroundService : Service() {
             putExtra("caller_photo_uri", callerPhotoUri)
             putExtra("tts_message", ttsMessage)
             putExtra("script_text", scriptText)
+            putExtra("voice_uri", voiceUri)
             putExtra("is_fake", isFake)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(

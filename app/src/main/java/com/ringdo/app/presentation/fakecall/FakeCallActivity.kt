@@ -41,6 +41,7 @@ class FakeCallActivity : ComponentActivity() {
             val displayPhone = if (rawPhone.isNotBlank()) "Mobile $rawPhone" else "Mobile +1 (555) 019-9999"
             val callerPhotoUri = activeIntent.getStringExtra("caller_photo_uri")
             val scriptText = activeIntent.getStringExtra("script_text") ?: ""
+            val voiceUri = activeIntent.getStringExtra("voice_uri")
 
             RingDoTheme {
                 IncomingCallScreen(
@@ -49,6 +50,7 @@ class FakeCallActivity : ComponentActivity() {
                     ttsMessage = scriptText,
                     isFake = true,
                     phoneNumber = displayPhone,
+                    voiceUri = voiceUri,
                     onAnswer = { finish() },
                     onDecline = { finish() },
                     onSnooze = { _ -> finish() }

@@ -148,6 +148,7 @@ class ReminderScheduler @Inject constructor(
             putExtra("caller_photo_uri", reminder.callerPhotoUri)
             putExtra("ringtone_uri", reminder.ringtoneUri)
             putExtra("tts_message", reminder.ttsMessage)
+            putExtra("voice_uri", reminder.voiceUri)
             putExtra("snooze_duration", reminder.snoozeDurationMinutes)
         }
         return PendingIntent.getBroadcast(

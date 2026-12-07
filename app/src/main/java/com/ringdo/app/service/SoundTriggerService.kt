@@ -48,6 +48,7 @@ class SoundTriggerService : Service() {
     private var phoneNumber = ""
     private var callerPhotoUri: String? = null
     private var scriptText = ""
+    private var voiceUri: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -63,6 +64,7 @@ class SoundTriggerService : Service() {
         phoneNumber = intent?.getStringExtra("phone_number") ?: ""
         callerPhotoUri = intent?.getStringExtra("caller_photo_uri")
         scriptText = intent?.getStringExtra("script_text") ?: ""
+        voiceUri = intent?.getStringExtra("voice_uri")
         triggerTimestamps.clear()
 
         startForeground(NOTIFICATION_ID, buildNotification())
@@ -144,6 +146,7 @@ class SoundTriggerService : Service() {
             putExtra("phone_number", phoneNumber)
             putExtra("caller_photo_uri", callerPhotoUri)
             putExtra("script_text", scriptText)
+            putExtra("voice_uri", voiceUri)
             putExtra("is_fake", true)
         }
         startForegroundService(serviceIntent)

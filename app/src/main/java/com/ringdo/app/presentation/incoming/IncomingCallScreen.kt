@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.MediaPlayer
+import android.net.Uri
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +72,7 @@ fun IncomingCallScreen(
     ttsMessage: String,
     isFake: Boolean,
     phoneNumber: String = "Mobile +1 (555) 019-9999",
+    voiceUri: String? = null,
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
     onSnooze: (Int) -> Unit
@@ -83,6 +86,8 @@ fun IncomingCallScreen(
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
     var hasSpoken by remember { mutableStateOf(false) }
+    var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var hasPlayedAudio by remember { mutableStateOf(false) }
     val audioManager = remember {
         context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
@@ -114,13 +119,59 @@ fun IncomingCallScreen(
         onDispose {
             engine.stop()
             engine.shutdown()
+            try {
+                mediaPlayer?.stop()
+            } catch (_: Exception) {}
+            try {
+                mediaPlayer?.release()
+            } catch (_: Exception) {}
+            mediaPlayer = null
             audioManager.isSpeakerphoneOn = false
             audioManager.mode = AudioManager.MODE_NORMAL
         }
     }
 
-    LaunchedEffect(isAnswered, ttsReady, ttsMessage) {
-        if (isAnswered && ttsReady && !hasSpoken && ttsMessage.isNotBlank()) {
+    LaunchedEffect(isAnswered, ttsReady, ttsMessage, voiceUri) {
+        if (!isAnswered) return@LaunchedEffect
+
+        // Prefer custom pre-recorded / picked audio when available
+        if (!voiceUri.isNullOrBlank() && !hasPlayedAudio) {
+            hasPlayedAudio = true
+            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+            audioManager.isSpeakerphoneOn = isSpeaker
+            val started = try {
+                val player = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    setDataSource(context, Uri.parse(voiceUri))
+                    prepare()
+                    setOnCompletionListener {
+                        try {
+                            it.release()
+                        } catch (_: Exception) {}
+                        if (mediaPlayer === it) mediaPlayer = null
+                    }
+                    start()
+                }
+                mediaPlayer = player
+                true
+            } catch (_: Exception) {
+                false
+            }
+            if (started) return@LaunchedEffect
+        }
+
+        if (voiceUri.isNullOrBlank() && ttsReady && !hasSpoken && ttsMessage.isNotBlank()) {
+            hasSpoken = true
+            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+            audioManager.isSpeakerphoneOn = isSpeaker
+            tts?.speak(ttsMessage, TextToSpeech.QUEUE_FLUSH, null, "ringdo_tts")
+        } else if (!voiceUri.isNullOrBlank() && mediaPlayer == null && ttsReady && !hasSpoken && ttsMessage.isNotBlank()) {
+            // Fallback to TTS if custom audio failed to play
             hasSpoken = true
             audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
             audioManager.isSpeakerphoneOn = isSpeaker
@@ -248,7 +299,14 @@ fun IncomingCallScreen(
                             inactiveBg = dialerPill,
                             onClick = {
                                 isMuted = !isMuted
-                                if (isMuted) tts?.stop()
+                                if (isMuted) {
+                                    tts?.stop()
+                                    try {
+                                        mediaPlayer?.stop()
+                                        mediaPlayer?.release()
+                                    } catch (_: Exception) {}
+                                    mediaPlayer = null
+                                }
                             }
                         )
                         InCallControlButton(
@@ -272,6 +330,11 @@ fun IncomingCallScreen(
                     Button(
                         onClick = {
                             tts?.stop()
+                            try {
+                                mediaPlayer?.stop()
+                                mediaPlayer?.release()
+                            } catch (_: Exception) {}
+                            mediaPlayer = null
                             context.stopService(Intent(context, CallForegroundService::class.java))
                             onAnswer()
                         },

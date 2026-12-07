@@ -29,6 +29,7 @@ data class CreateReminderState(
     val recurrenceDays: String = "",
     val snoozeDurationMinutes: Int = 10,
     val voiceType: VoiceType = VoiceType.TTS,
+    val voiceUri: String? = null,
     val ringtoneUri: String? = null,
     val isSaving: Boolean = false,
     val saveError: String? = null,
@@ -65,6 +66,7 @@ class CreateReminderViewModel @Inject constructor(
                             recurrenceDays = reminder.recurrenceDays,
                             snoozeDurationMinutes = reminder.snoozeDurationMinutes,
                             voiceType = reminder.voiceType,
+                            voiceUri = reminder.voiceUri,
                             ringtoneUri = reminder.ringtoneUri
                         )
                     }
@@ -82,6 +84,12 @@ class CreateReminderViewModel @Inject constructor(
     fun setRecurrenceDays(days: String) = _state.update { it.copy(recurrenceDays = days) }
     fun setSnoozeDuration(mins: Int) = _state.update { it.copy(snoozeDurationMinutes = mins) }
     fun setRingtoneUri(uri: String?) = _state.update { it.copy(ringtoneUri = uri) }
+    fun setVoiceUri(uri: String?) = _state.update {
+        it.copy(
+            voiceUri = uri,
+            voiceType = if (uri.isNullOrBlank()) VoiceType.TTS else VoiceType.RECORDED
+        )
+    }
 
     fun save() {
         viewModelScope.launch {
@@ -98,6 +106,7 @@ class CreateReminderViewModel @Inject constructor(
                 recurrenceDays = s.recurrenceDays,
                 snoozeDurationMinutes = s.snoozeDurationMinutes,
                 voiceType = s.voiceType,
+                voiceUri = s.voiceUri,
                 ringtoneUri = s.ringtoneUri,
                 isActive = true,
                 createdAt = s.createdAt

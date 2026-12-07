@@ -30,6 +30,7 @@ class VolumeButtonTriggerService : Service() {
         const val EXTRA_PHONE_NUMBER = "phone_number"
         const val EXTRA_PHOTO_URI = "caller_photo_uri"
         const val EXTRA_SCRIPT_TEXT = "script_text"
+        const val EXTRA_VOICE_URI = "voice_uri"
 
         private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
         private const val CHANNEL_ID = "ringdo_volume_channel"
@@ -44,6 +45,7 @@ class VolumeButtonTriggerService : Service() {
     private var phoneNumber = ""
     private var callerPhotoUri: String? = null
     private var scriptText = ""
+    private var voiceUri: String? = null
 
     private var pressCount = 0
     private var firstPressTime = 0L
@@ -79,6 +81,7 @@ class VolumeButtonTriggerService : Service() {
                 phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: ""
                 callerPhotoUri = intent.getStringExtra(EXTRA_PHOTO_URI)
                 scriptText = intent.getStringExtra(EXTRA_SCRIPT_TEXT) ?: ""
+                voiceUri = intent.getStringExtra(EXTRA_VOICE_URI)
                 pressCount = 0
                 startForeground(NOTIFICATION_ID, buildNotification())
                 scheduleAutoDisarm()
@@ -112,6 +115,7 @@ class VolumeButtonTriggerService : Service() {
             putExtra("phone_number", phoneNumber)
             putExtra("caller_photo_uri", callerPhotoUri)
             putExtra("script_text", scriptText)
+            putExtra("voice_uri", voiceUri)
             putExtra("is_fake", true)
         }
         startForegroundService(serviceIntent)
